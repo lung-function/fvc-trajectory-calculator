@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Early FVC trajectory probability calculator for interstitial lung disease research. Estimates the probability of four FVC decline trajectory groups from baseline and follow-up FVC % predicted." />
+  <meta name="description" content="Early FVC trajectory probability calculator for interstitial lung disease research. Estimates four trajectory probabilities from baseline and follow-up FVC percent predicted and provides updated adjunctive interpretation of early change." />
   <title>Early FVC Trajectory Probability Calculator</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -14,16 +14,14 @@
     <div class="container">
       <h1>Early FVC Trajectory Probability Calculator</h1>
       <p class="subtitle">
-        Estimates the probability of belonging to one of four early FVC decline trajectory groups in interstitial lung disease,
-        based on baseline FVC % predicted and a follow-up measurement.
+        Estimates the probability of 4 longitudinal FVC trajectory groups from baseline FVC % predicted,
+        the most recent follow-up value within 6 months, and follow-up timing.
       </p>
     </div>
   </header>
 
   <main class="container" id="calculator">
     <div class="layout">
-
-      <!-- INPUTS -->
       <section class="card" aria-labelledby="inputs-heading">
         <h2 id="inputs-heading" class="card-title">Patient inputs</h2>
 
@@ -31,25 +29,25 @@
           <div class="field">
             <label for="fvc0">Baseline FVC (% predicted)</label>
             <input type="number" id="fvc0" name="fvc0" step="0.1" min="10" max="200" inputmode="decimal" placeholder="e.g. 82" required aria-describedby="fvc0-help fvc0-error" />
-            <p class="help" id="fvc0-help">Initial measurement. Decimals allowed.</p>
+            <p class="help" id="fvc0-help">Initial FVC measurement. Decimals are allowed.</p>
             <p class="error" id="fvc0-error" role="alert"></p>
           </div>
 
           <div class="field">
             <label for="fvct">Follow-up FVC (% predicted)</label>
             <input type="number" id="fvct" name="fvct" step="0.1" min="10" max="200" inputmode="decimal" placeholder="e.g. 74" required aria-describedby="fvct-help fvct-error" />
-            <p class="help" id="fvct-help">Repeat measurement at 3 or 6 months.</p>
+            <p class="help" id="fvct-help">Most recent follow-up measurement within 6 months.</p>
             <p class="error" id="fvct-error" role="alert"></p>
           </div>
 
           <div class="field">
-            <label for="interval">Interval (months)</label>
+            <label for="interval">Follow-up timing</label>
             <select id="interval" name="interval" required aria-describedby="interval-help interval-error">
               <option value="">— Select —</option>
               <option value="3">3 months</option>
               <option value="6">6 months</option>
             </select>
-            <p class="help" id="interval-help">Time between the two measurements.</p>
+            <p class="help" id="interval-help">Select the modeled 3- or 6-month interval.</p>
             <p class="error" id="interval-error" role="alert"></p>
           </div>
 
@@ -60,61 +58,80 @@
         </form>
       </section>
 
-      <!-- RESULTS -->
       <section class="card results" aria-labelledby="results-heading" aria-live="polite">
         <h2 id="results-heading" class="card-title">Results</h2>
 
         <div id="empty-state" class="empty-state">
-          Enter values and select Calculate to view trajectory probabilities.
+          Enter the 3 required values and select Calculate.
         </div>
 
         <div id="results-body" class="results-body" hidden>
-
           <div class="prediction" id="prediction-card">
-            <p class="prediction-label">Predicted trajectory group</p>
+            <p class="prediction-label">Probability-based assignment</p>
             <div class="prediction-row">
               <span class="prediction-value" id="predicted-traj">—</span>
               <span class="conf-chip" id="confidence-chip">—</span>
             </div>
+            <p class="prediction-description" id="predicted-description">—</p>
           </div>
 
           <div class="summary-grid">
             <div><span class="summary-label">Baseline FVC</span><span class="summary-value" id="out-fvc0">—</span></div>
             <div><span class="summary-label">Follow-up FVC</span><span class="summary-value" id="out-fvct">—</span></div>
-            <div><span class="summary-label">Interval</span><span class="summary-value" id="out-interval">—</span></div>
-            <div><span class="summary-label">ΔFVC (follow-up − baseline)</span><span class="summary-value" id="out-dfvc">—</span></div>
+            <div><span class="summary-label">Follow-up timing</span><span class="summary-value" id="out-interval">—</span></div>
+            <div><span class="summary-label">ΔFVC</span><span class="summary-value" id="out-dfvc">—</span></div>
           </div>
 
           <div class="probs">
-            <h3 class="probs-title">Trajectory probabilities</h3>
+            <h3 class="section-heading">Trajectory probabilities</h3>
             <ul class="prob-list" id="prob-list">
               <li data-traj="1">
-                <div class="prob-head"><span class="prob-name">Trajectory 1</span><span class="prob-pct" id="pct-1">—</span></div>
+                <div class="prob-head"><span class="prob-name"><span class="traj-dot t1-dot"></span>Trajectory 1</span><span class="prob-pct" id="pct-1">—</span></div>
                 <div class="bar-track"><div class="bar bar-t1" id="bar-1" style="width:0%"></div></div>
               </li>
               <li data-traj="2">
-                <div class="prob-head"><span class="prob-name">Trajectory 2</span><span class="prob-pct" id="pct-2">—</span></div>
+                <div class="prob-head"><span class="prob-name"><span class="traj-dot t2-dot"></span>Trajectory 2</span><span class="prob-pct" id="pct-2">—</span></div>
                 <div class="bar-track"><div class="bar bar-t2" id="bar-2" style="width:0%"></div></div>
               </li>
               <li data-traj="3">
-                <div class="prob-head"><span class="prob-name">Trajectory 3</span><span class="prob-pct" id="pct-3">—</span></div>
+                <div class="prob-head"><span class="prob-name"><span class="traj-dot t3-dot"></span>Trajectory 3</span><span class="prob-pct" id="pct-3">—</span></div>
                 <div class="bar-track"><div class="bar bar-t3" id="bar-3" style="width:0%"></div></div>
               </li>
               <li data-traj="4">
-                <div class="prob-head"><span class="prob-name">Trajectory 4</span><span class="prob-pct" id="pct-4">—</span></div>
+                <div class="prob-head"><span class="prob-name"><span class="traj-dot t4-dot"></span>Trajectory 4</span><span class="prob-pct" id="pct-4">—</span></div>
                 <div class="bar-track"><div class="bar bar-t4" id="bar-4" style="width:0%"></div></div>
               </li>
             </ul>
+          </div>
+
+          <div class="adjunctive" aria-labelledby="adjunctive-heading">
+            <div class="adjunctive-heading-row">
+              <h3 id="adjunctive-heading" class="section-heading">Adjunctive interpretation of early change</h3>
+              <span class="secondary-chip">Does not alter assignment</span>
+            </div>
+            <div class="adjunctive-grid">
+              <div><span class="summary-label">Rounded baseline severity band</span><span class="summary-value compact" id="out-severity">—</span></div>
+              <div><span class="summary-label">≥5-point early worsening</span><span class="status-value" id="out-worsening">—</span></div>
+              <div><span class="summary-label">Large-change reliability flag</span><span class="status-value" id="out-reliability">—</span></div>
+              <div><span class="summary-label">Crossing or exception pattern</span><span class="summary-value compact" id="out-crossing">—</span></div>
+            </div>
+            <p class="clinical-guidance" id="out-guidance">—</p>
           </div>
         </div>
       </section>
     </div>
 
-    <section class="note" aria-label="Interpretation note">
+    <section class="note" aria-label="Method and interpretation notes">
+      <h2 class="note-title">Interpretation</h2>
       <p>
-        The predicted group corresponds to the trajectory with the highest posterior probability.
-        Confidence is labelled <strong>High-confidence</strong> when the top probability is ≥ 0.70,
+        The assigned group is the trajectory with the highest modeled probability. Confidence is
+        <strong>High-confidence</strong> when the top probability is ≥0.70,
         <strong>Probable</strong> when 0.50–0.69, and <strong>Indeterminate</strong> below 0.50.
+      </p>
+      <p>
+        Adjunctive interpretation uses rounded baseline severity bands and an updated minimal detectable change at 95% confidence
+        (<strong>MDC<sub>95</sub> = 14.27 percentage points</strong>). This reliability flag supports interpretation only and does not enter or override the probability model.
+        A preserved-FVC sensitivity analysis yielded MDC<sub>95</sub> = 12.14 percentage points.
       </p>
     </section>
   </main>
